@@ -20,7 +20,7 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ruby/setup-ruby@v1
         with: { ruby-version: '3.4' }
       - uses: SeanLF/still_active-action@v0
@@ -29,7 +29,7 @@ jobs:
           fail-if-warning: 'true'
           fail-if-vulnerable: 'high'
           sarif: still_active.sarif.json
-      - uses: github/codeql-action/upload-sarif@v3
+      - uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
           sarif_file: still_active.sarif.json
@@ -64,7 +64,7 @@ Read the gem's [Upgrading to 3.0](https://github.com/SeanLF/still_active/blob/ma
 ```yaml
 - uses: SeanLF/still_active-action@v0
   with:
-    version: '3.0.0'  # pin the gem; upgrade deliberately
+    version: '3.2.0'  # pin the gem; upgrade deliberately
 ```
 
 ## Inputs
@@ -102,7 +102,7 @@ Read the gem's [Upgrading to 3.0](https://github.com/SeanLF/still_active/blob/ma
 
 | Name | Description |
 | --- | --- |
-| `exit-code` | 0 = pass, 1 = gating flag tripped or regression |
+| `exit-code` | 0 = pass, 1 = gating flag tripped or regression, 2 = bad input (still_active ≥ 3.0.0) |
 | `report-path` | Path to the captured report inside the runner |
 | `sarif-path` | Path to the SARIF file when `--sarif` was requested |
 | `cyclonedx-path` | Path to the CycloneDX SBOM when `cyclonedx` wrote to a file (empty for stdout) |
@@ -147,7 +147,7 @@ Constraints, all enforced by the action before it installs anything, so a mis-wi
 
 ## Poison-pill and runtime-ceiling gates
 
-Two opt-in gates, both still_active ≥ 3.0.0, both off by default:
+Three opt-in gates, all still_active ≥ 3.0.0, all off by default:
 
 - **`fail-if-poison`** fires when a dormant or archived package caps one of its runtime dependencies below that dependency's latest major, a ceiling no upstream release will lift. `true` gates at `warning` and above (the gem's default tier); pass `note`, `warning`, or `critical` to set the threshold yourself. The strongest case, a dead package pinning a dependency below the version that patches a HIGH advisory, leads the report.
 - **`fail-if-deprecated`** fires when a dependency's maintainer has declared it deprecated in its registry. Unlike every other gate this is not inferred from dates or repository state: the person publishing the package said to stop using it, and the deprecation message usually names the successor. It is the only gate that can fire on a package every date-based signal reads as healthy, so it complements `fail-if-warning` rather than overlapping it. Boolean, no tier, because a deprecation is not scored.
@@ -170,7 +170,7 @@ Use the floating `@v0` tag for convenience, or pin to an immutable SHA for suppl
 uses: SeanLF/still_active-action@v0
 
 # Immutable (recommended for production):
-uses: SeanLF/still_active-action@<full-sha>  # v0.1.0
+uses: SeanLF/still_active-action@<full-sha>  # v0.5.0
 ```
 
 Dependabot's `github-actions` ecosystem updates SHA-pinned actions and adjusts the trailing version comment.
